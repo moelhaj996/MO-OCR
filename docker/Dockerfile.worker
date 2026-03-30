@@ -1,0 +1,8 @@
+FROM moocr-base:latest as development
+
+CMD ["celery", "-A", "moocr.tasks.celery_app", "worker", "--loglevel=info", "--concurrency=2"]
+
+FROM moocr-base:latest as production
+
+CMD ["celery", "-A", "moocr.tasks.celery_app", "worker", \
+     "--loglevel=info", "--concurrency=4", "--max-tasks-per-child=100"]

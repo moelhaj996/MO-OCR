@@ -1,0 +1,12 @@
+FROM moocr-base:latest as development
+
+EXPOSE 8000
+
+CMD ["uvicorn", "moocr.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+FROM moocr-base:latest as production
+
+EXPOSE 8000
+
+CMD ["uvicorn", "moocr.api.main:app", "--host", "0.0.0.0", "--port", "8000", \
+     "--workers", "4", "--log-level", "info"]

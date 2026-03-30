@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: moocr-worker
+  labels:
+    app: moocr
+    component: worker
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: moocr
+      component: worker
+  template:
+    metadata:
+      labels:
+        app: moocr
+        component: worker
+    spec:
+      containers:
+        - name: worker
+          image: moocr-worker:latest
+          envFrom:
+            - configMapRef:
+                name: moocr-config
+            - secretRef:
+                name: moocr-secrets
+          resources:
+            requests:
+              cpu: "1"
+              memory: "2Gi"
+            limits:
+              cpu: "4"
+              memory: "16Gi"
+          volumeMounts:
+            - name: model-cache
+              mountPath: /root/.cache/huggingface
+      volumes:
+        - name: model-cache
+          persistentVolumeClaim:
+            claimName: moocr-model-cache
