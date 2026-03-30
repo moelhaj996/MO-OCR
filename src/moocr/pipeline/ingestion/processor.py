@@ -10,7 +10,7 @@ from PIL import Image
 
 def load_image(source: bytes | str | Path) -> Image.Image:
     """Load an image from raw bytes or a file path."""
-    if isinstance(source, (str, Path)):
+    if isinstance(source, str | Path):
         return Image.open(source).convert("RGB")
     return Image.open(io.BytesIO(source)).convert("RGB")
 
