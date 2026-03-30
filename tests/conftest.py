@@ -4,26 +4,25 @@ from __future__ import annotations
 
 import os
 
-# Set test database URL BEFORE any app imports
-os.environ["DATABASE_URL"] = "sqlite:///./test.db"
+# Override DB URL before ANY app module is imported
+os.environ["DATABASE_URL"] = "sqlite:///./test_moocr.db"
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from moocr.api.main import app
-from moocr.core.database import Base, get_db
+TEST_DATABASE_URL = "sqlite:///./test_moocr.db"
 
-# Use SQLite for tests
-TEST_DATABASE_URL = "sqlite:///./test.db"
-
-engine = create_engine(TEST_DATABASE_URL, connect_args={"check_same_thread": False})
-TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+test_engine = create_engine(
+    TEST_DATABASE_URL,
+    connect_args={"check_same_thread": False},
+)
+TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
 
 
 def override_get_db() -> Session:
-    """Override dependency to use test DB."""
+    """Test DB session override."""
     db = TestingSessionLocal()
     try:
         yield db  # type: ignore[misc]
@@ -33,26 +32,31 @@ def override_get_db() -> Session:
 
 @pytest.fixture(autouse=True)
 def setup_test_db() -> None:
-    """Create all tables before each test and drop after."""
-    Base.metadata.create_all(bind=engine)
+    """Create tables before every test, tear down after."""
+    from moocr.api.main import app
+    from moocr.core.database import Base, get_db
+
+    Base.metadata.create_all(bind=test_engine)
     app.dependency_overrides[get_db] = override_get_db
     yield  # type: ignore[misc]
-    Base.metadata.drop_all(bind=engine)
+    Base.metadata.drop_all(bind=test_engine)
     app.dependency_overrides.clear()
 
 
 @pytest.fixture
+def client(setup_test_db: None) -> TestClient:
+    """FastAPI test client with test DB injected."""
+    from moocr.api.main import app
+
+    with TestClient(app) as c:
+        yield c
+
+
+@pytest.fixture
 def db_session() -> Session:
-    """Provide a test database session."""
+    """Bare DB session for unit tests."""
     db = TestingSessionLocal()
     try:
         yield db  # type: ignore[misc]
     finally:
         db.close()
-
-
-@pytest.fixture
-def client(setup_test_db: None) -> TestClient:
-    """Provide a FastAPI test client with the test DB injected."""
-    with TestClient(app) as c:
-        yield c

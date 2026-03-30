@@ -44,12 +44,12 @@ def process_document_task(
     The file content is retrieved from MinIO using the job_id as the storage key.
     Results are written back to MinIO and the job record updated in the DB.
     """
-    from moocr.core.database import SessionLocal
+    from moocr.core.database import _make_session_factory
     from moocr.core.models import Job, JobStatus
     from moocr.pipeline.orchestrator import PipelineOrchestrator
     from moocr.storage.minio_client import upload_bytes
 
-    db = SessionLocal()
+    db = _make_session_factory()()
     try:
         job = db.query(Job).filter(Job.id == job_id).first()
         if not job:

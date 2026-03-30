@@ -42,9 +42,9 @@ async def health_check() -> HealthResponse:
     try:
         from sqlalchemy import text
 
-        from moocr.core.database import engine
+        from moocr.core.database import _make_engine
 
-        with engine.connect() as conn:
+        with _make_engine().connect() as conn:
             conn.execute(text("SELECT 1"))
     except Exception:
         db_status = "unavailable"
