@@ -75,11 +75,11 @@ class LayoutAnalyzer:
         try:
             import torch
 
-            inputs = self._processor(  # type: ignore[union-attr]
+            inputs = self._processor(  # type: ignore[union-attr,misc]
                 image, return_tensors="pt", truncation=True
             )
             with torch.no_grad():
-                outputs = self._model(**inputs)  # type: ignore[operator]
+                outputs = self._model(**inputs)  # type: ignore[operator,misc]
 
             # Extract word bounding boxes from processor output
             boxes = inputs.get("bbox", None)

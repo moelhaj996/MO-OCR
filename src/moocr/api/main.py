@@ -50,7 +50,7 @@ async def health_check() -> HealthResponse:
         db_status = "unavailable"
 
     try:
-        import redis
+        import redis  # type: ignore[import-untyped]
 
         r = redis.from_url(settings.redis_url, socket_connect_timeout=2)
         r.ping()

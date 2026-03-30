@@ -73,7 +73,7 @@ class NLPProcessor:
             return []
 
         try:
-            raw = self._ner_pipeline(text)  # type: ignore[call-arg]
+            raw = self._ner_pipeline(text)  # type: ignore[call-arg,misc]
             entities: list[Entity] = []
             for item in raw:
                 entities.append(

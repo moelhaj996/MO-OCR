@@ -68,8 +68,8 @@ class RefinementLoop:
             try:
                 from sentence_transformers import util
 
-                emb_a = self._similarity_model.encode(text_a, convert_to_tensor=True)  # type: ignore[union-attr]
-                emb_b = self._similarity_model.encode(text_b, convert_to_tensor=True)  # type: ignore[union-attr]
+                emb_a = self._similarity_model.encode(text_a, convert_to_tensor=True)  # type: ignore[union-attr,attr-defined]
+                emb_b = self._similarity_model.encode(text_b, convert_to_tensor=True)  # type: ignore[union-attr,attr-defined]
                 return float(util.cos_sim(emb_a, emb_b).item())
             except Exception:
                 pass

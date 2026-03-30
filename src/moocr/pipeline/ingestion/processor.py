@@ -24,7 +24,8 @@ def pdf_to_images(pdf_bytes: bytes, dpi: int = 300) -> list[Image.Image]:
     try:
         from pdf2image import convert_from_bytes
 
-        return convert_from_bytes(pdf_bytes, dpi=dpi)
+        pages: list[Image.Image] = list(convert_from_bytes(pdf_bytes, dpi=dpi))
+        return pages
     except ImportError as exc:
         raise RuntimeError(
             "pdf2image is required for PDF processing. " "Install it with: pip install pdf2image"

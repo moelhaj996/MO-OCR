@@ -79,8 +79,10 @@ def get_presigned_url(
     expiry_seconds = expiry_seconds or settings.presigned_url_expiry_seconds
     client = get_minio_client()
 
-    return client.presigned_get_object(
-        bucket_name=bucket,
-        object_name=object_name,
-        expires=timedelta(seconds=expiry_seconds),
+    return str(
+        client.presigned_get_object(
+            bucket_name=bucket,
+            object_name=object_name,
+            expires=timedelta(seconds=expiry_seconds),
+        )
     )

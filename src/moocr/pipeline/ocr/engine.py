@@ -86,7 +86,7 @@ class OCREngine:
                 (count / total) * math.log2(count / total) for count in histogram if count > 0
             )
             # Normalise: typical text page entropy ~ 3-5 bits
-            return min(entropy / 8.0, 1.0)
+            return float(min(entropy / 8.0, 1.0))
         except Exception:
             return 0.5
 
@@ -95,12 +95,12 @@ class OCREngine:
         try:
             import torch
 
-            pixel_values = self._trocr_processor(  # type: ignore[union-attr]
+            pixel_values = self._trocr_processor(  # type: ignore[misc,union-attr]
                 images=image, return_tensors="pt"
             ).pixel_values
             with torch.no_grad():
-                generated_ids = self._trocr_model_obj.generate(pixel_values)  # type: ignore[union-attr]
-            text = self._trocr_processor.batch_decode(  # type: ignore[union-attr]
+                generated_ids = self._trocr_model_obj.generate(pixel_values)  # type: ignore[union-attr,attr-defined]
+            text = self._trocr_processor.batch_decode(  # type: ignore[union-attr,attr-defined]
                 generated_ids, skip_special_tokens=True
             )[0]
             # TrOCR doesn't expose token-level scores; estimate confidence via length
@@ -125,7 +125,7 @@ class OCREngine:
 
             with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
                 image.save(tmp.name)
-                query = self._qwen_tokenizer.from_list_format(  # type: ignore[union-attr]
+                query = self._qwen_tokenizer.from_list_format(  # type: ignore[union-attr,attr-defined]
                     [
                         {"image": tmp.name},
                         {"text": prompt},
@@ -133,7 +133,7 @@ class OCREngine:
                 )
 
             with torch.no_grad():
-                response, _ = self._qwen_model_obj.chat(  # type: ignore[union-attr]
+                response, _ = self._qwen_model_obj.chat(  # type: ignore[union-attr,attr-defined]
                     self._qwen_tokenizer, query=query, history=None
                 )
 

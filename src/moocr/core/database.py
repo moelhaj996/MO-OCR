@@ -1,5 +1,7 @@
 """SQLAlchemy database setup."""
 
+from collections.abc import Generator
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -21,11 +23,11 @@ class Base(DeclarativeBase):
     pass
 
 
-def get_db() -> Session:
+def get_db() -> Generator[Session, None, None]:
     """Dependency that provides a database session."""
     db = SessionLocal()
     try:
-        yield db  # type: ignore[misc]
+        yield db
     finally:
         db.close()
 
